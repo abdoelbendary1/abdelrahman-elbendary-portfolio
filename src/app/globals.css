@@ -64,7 +64,10 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spa
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
 
 /* ───────── Header ───────── */
-.site-header { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid transparent; transition: border-color .25s; }
+/* The blur lives on a pseudo-element: backdrop-filter on the header itself would make it the
+   containing block of the fixed mobile menu and squeeze the menu into the header's 64px. */
+.site-header { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid transparent; transition: border-color .25s; }
+.site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .site-header.is-scrolled { border-bottom-color: var(--line); }
 .nav-row { height: 72px; display: flex; align-items: center; gap: 32px; }
 .mark { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
@@ -425,9 +428,10 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spa
   .menu-btn { display: grid; }
   .nav-social { margin-left: auto; }
   .nav-cta { display: none; }
-  .site-header nav { position: fixed; inset: 64px 0 0; margin: 0; flex-direction: column; gap: 0; padding: 16px 20px 40px; background: var(--bg); visibility: hidden; opacity: 0; transform: translateY(-8px); transition: opacity .25s, transform .3s var(--ease), visibility 0s .3s; }
+  .site-header nav { position: fixed; inset: 65px 0 0; z-index: 39; margin: 0; flex-direction: column; gap: 0; padding: 16px 20px max(40px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; background: var(--bg); visibility: hidden; opacity: 0; transform: translateY(-8px); transition: opacity .25s, transform .3s var(--ease), visibility 0s .3s; }
   .is-open nav { visibility: visible; opacity: 1; transform: none; transition: opacity .25s, transform .3s var(--ease); }
-  .site-header.is-open { background: var(--bg); border-bottom-color: var(--line); }
+  .site-header.is-open { border-bottom-color: var(--line); }
+  .site-header.is-open::before { background: var(--bg); }
   .site-header nav a { padding: 16px 0; border-radius: 0; border-bottom: 1px solid var(--line); font-size: 30px; font-weight: 600; letter-spacing: -.03em; gap: 14px; }
   .site-header nav a:hover, .site-header nav a[aria-current] { background: none; }
   .nav-num { display: inline; font-size: 12px; }

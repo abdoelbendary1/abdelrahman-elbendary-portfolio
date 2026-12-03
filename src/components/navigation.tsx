@@ -41,10 +41,22 @@ export function Navigation() {
     return () => { window.removeEventListener("keydown", onKey); wide.removeEventListener("change", onWide); document.documentElement.classList.remove("menu-open"); };
   }, [open]);
 
+  // Close first, then scroll: while the menu is open the page has overflow hidden,
+  // so a plain anchor jump can be swallowed on mobile browsers.
+  function go(e: React.MouseEvent<HTMLAnchorElement>, id: string) {
+    if (!open) return;
+    e.preventDefault();
+    setOpen(false);
+    requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      history.replaceState(null, "", `#${id}`);
+    });
+  }
+
   return (
     <header className={`site-header${scrolled ? " is-scrolled" : ""}${open ? " is-open" : ""}`}>
       <div className="shell nav-row">
-        <a className="mark" href="#top" onClick={() => setOpen(false)} aria-label="Abdelrahman Elbendary, back to top">
+        <a className="mark" href="#top" onClick={(e) => go(e, "top")} aria-label="Abdelrahman Elbendary, back to top">
           <span className="mark-pair" aria-hidden="true">
             <span className="mark-glyph">ae</span>
             <Image className="mark-avatar" src="/avatar.webp" alt="" width={160} height={160} preload />
@@ -53,7 +65,7 @@ export function Navigation() {
         </a>
         <nav id="main-nav" aria-label="Main">
           {items.map(({ id, label }, i) => (
-            <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined} onClick={() => setOpen(false)}>
+            <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined} onClick={(e) => go(e, id)}>
               <span className="nav-num" aria-hidden="true">0{i + 1}</span>{label}
             </a>
           ))}
