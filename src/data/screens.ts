@@ -1,4 +1,4 @@
-export type DeviceKind = "phone" | "tablet" | "store" | "board";
+export type DeviceKind = "phone" | "tablet" | "store" | "board" | "tv";
 
 export interface AppScreen {
   src: string;
@@ -20,7 +20,16 @@ export const screens: Record<string, AppScreen[]> = {
     { src: "/projects/enterprise-hcm/screens/08-language-switch.webp", width: 640, height: 1425, label: "Language switch", device: "phone" },
   ],
   "hospital-ticketing": [
-    { src: "/projects/hospital-ticketing/screens/01-display-states-layouts.webp", width: 1521, height: 1015, label: "Display states & layouts", device: "board" },
+    { src: "/projects/hospital-ticketing/tv/01-02-lobby-busy.webp", width: 1280, height: 720, label: "Lobby, every call in the hospital", device: "tv" },
+    { src: "/projects/hospital-ticketing/tv/02-01-clinic.webp", width: 1280, height: 720, label: "Clinic door screen", device: "tv" },
+    { src: "/projects/hospital-ticketing/tv/03-01-clinic-call.webp", width: 1280, height: 720, label: "A new call on the stage", device: "tv" },
+    { src: "/projects/hospital-ticketing/tv/04-02-lobby-goup.webp", width: 1280, height: 720, label: "“Please go up” tickets", device: "tv" },
+    { src: "/projects/hospital-ticketing/tv/05-v8-classic-two.webp", width: 1280, height: 720, label: "Classic grid layout", device: "tv" },
+    { src: "/projects/hospital-ticketing/tv/06-03-reconnecting.webp", width: 1280, height: 720, label: "Reconnecting", device: "tv" },
+    { src: "/projects/hospital-ticketing/tv/07-04-offline.webp", width: 1280, height: 720, label: "Offline with error code", device: "tv" },
+    { src: "/projects/hospital-ticketing/tv/08-05-setup.webp", width: 1280, height: 720, label: "Setting up a new box", device: "tv" },
+    { src: "/projects/hospital-ticketing/tv/09-v10-code.webp", width: 1280, height: 720, label: "Pairing code", device: "tv" },
+    { src: "/projects/hospital-ticketing/tv/10-g-diagnostics.webp", width: 1280, height: 720, label: "Technician diagnostics", device: "tv" },
   ],
   "aqar": [
     { src: "/projects/aqar/screens/01-home.webp", width: 640, height: 1428, label: "Home", device: "phone" },

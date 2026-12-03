@@ -16,6 +16,7 @@ type Filter = (typeof filters)[number]["id"];
 
 const kindOf = (p: PortfolioProject): Exclude<Filter, "all"> => (p.company ? "client" : "own");
 const pad = (n: number) => String(n).padStart(2, "0");
+const tvScreens = (p: PortfolioProject) => (p.screens ?? []).filter((s) => s.device === "tv");
 const deviceScreens = (p: PortfolioProject) => (p.screens ?? []).filter((s) => s.device === "phone" || s.device === "store");
 
 function linksOf(p: PortfolioProject) {
@@ -38,10 +39,37 @@ function DeviceStack({ screens, eager }: { screens: AppScreen[]; eager: boolean 
   );
 }
 
+/** A TV on the card that slowly cycles through the first few screens. */
+function TvShow({ screens, eager }: { screens: AppScreen[]; eager: boolean }) {
+  const list = screens.slice(0, 4);
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    if (list.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setIndex((i) => (i + 1) % list.length), 3200);
+    return () => window.clearInterval(id);
+  }, [list.length]);
+  return (
+    <span className="tv-show" aria-hidden="true">
+      <span className="device device-tv">
+        <span className="device-body">
+          <span className="device-screen" style={{ aspectRatio: `${list[0].width} / ${list[0].height}` }}>
+            {list.map((s, i) => (
+              <Image key={s.src} className={i === index ? "is-on" : undefined} src={s.src} alt="" width={s.width} height={s.height} sizes="(max-width: 900px) 86vw, 46vw" loading={eager && i === 0 ? "eager" : "lazy"} draggable={false} />
+            ))}
+          </span>
+        </span>
+        <span className="tv-stand" />
+      </span>
+      <span className="tv-dots">{list.map((s, i) => <i key={s.src} className={i === index ? "is-on" : undefined} />)}</span>
+    </span>
+  );
+}
+
 function ScreenRail({ project }: { project: PortfolioProject }) {
   const rail = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false });
   const list = project.screens ?? [];
+  const hasTv = list.some((s) => s.device === "tv");
   const hasLong = list.some((s) => s.device === "phone" && s.height / s.width > 2.35);
 
   function update() {
@@ -55,7 +83,7 @@ function ScreenRail({ project }: { project: PortfolioProject }) {
   return (
     <section className="rail-wrap" aria-label={`${project.title} screens`}>
       <div className="rail-top">
-        <p><span>{pad(list.length)}</span> {list.length === 1 ? "screen" : "screens"}{hasLong && <em className="rail-tip"> · long screens scroll inside the phone</em>}</p>
+        <p><span>{pad(list.length)}</span> {list.length === 1 ? "screen" : "screens"}{hasLong && <em className="rail-tip"> · long screens scroll inside the phone</em>}{hasTv && <em className="rail-tip"> · Android TV, 1080p</em>}</p>
         <div className="rail-nav">
           <button type="button" onClick={() => move(-1)} disabled={edge.start} aria-label="Scroll screens back"><ChevronLeft size={18} /></button>
           <button type="button" onClick={() => move(1)} disabled={edge.end} aria-label="Scroll screens forward"><ChevronRight size={18} /></button>
@@ -64,7 +92,7 @@ function ScreenRail({ project }: { project: PortfolioProject }) {
       <div className="rail" ref={rail} onScroll={update}>
         {list.map((s, i) => (
           <figure key={s.src} className={`rail-item rail-${s.device}`} style={{ "--ar": 1 / screenRatio(s) } as React.CSSProperties}>
-            <Device screen={s} interactive sizes={s.device === "board" ? "(max-width: 900px) 90vw, 760px" : "300px"} eager={i < 4} />
+            <Device screen={s} interactive sizes={s.device === "board" || s.device === "tv" ? "(max-width: 900px) 90vw, 760px" : "300px"} eager={i < 4} />
             <figcaption><span>{pad(i + 1)}</span>{s.label}</figcaption>
           </figure>
         ))}
@@ -110,11 +138,14 @@ export function ProjectGallery({ projects }: { projects: PortfolioProject[] }) {
       <ol className="work-grid">
         {visible.map((p, i) => {
           const devices = deviceScreens(p);
+          const tvs = tvScreens(p);
           return (
             <li key={p.id} className={`work-card ${i % 4 === 0 || i % 4 === 3 ? "is-wide" : "is-narrow"}`}>
               <button type="button" className="work-hit" onClick={() => setOpenId(p.id)} aria-haspopup="dialog">
-                <span className={`work-media${devices.length >= 3 ? " has-stack" : ""}`}>
-                  {devices.length >= 3
+                <span className={`work-media${devices.length >= 3 ? " has-stack" : ""}${tvs.length ? " has-tv" : ""}`}>
+                  {tvs.length
+                    ? <TvShow screens={tvs} eager={i < 2} />
+                    : devices.length >= 3
                     ? <DeviceStack screens={devices} eager={i < 2} />
                     : p.coverImage
                       ? <Image src={p.coverImage} alt="" width={p.coverImageWidth ?? 1600} height={p.coverImageHeight ?? 900} sizes="(max-width: 900px) 92vw, 60vw" loading={i < 2 ? "eager" : "lazy"} />

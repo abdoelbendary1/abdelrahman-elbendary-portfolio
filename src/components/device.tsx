@@ -36,6 +36,7 @@ export function Device({ screen, interactive = false, sizes, eager = false, deco
           <Image src={screen.src} alt={alt} width={screen.width} height={screen.height} sizes={sizes} loading={eager ? "eager" : "lazy"} draggable={false} />
         </span>
       </span>
+      {screen.device === "tv" && <span className="tv-stand" aria-hidden="true" />}
       {scrolls && interactive && <span className="device-hint" aria-hidden="true">Scroll ↕</span>}
     </span>
   );

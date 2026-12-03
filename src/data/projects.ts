@@ -33,8 +33,16 @@ const projectList: PortfolioProject[] = [
     id: "hospital-ticketing", title: "Hospital Ticketing Display Application", company: "Tidal Systems", category: "Real-time systems",
     liveDemoUrl: "https://newqueweb.tidalsystems.net/",
     coverImage: "/projects/hospital-ticketing/header.webp", coverImageWidth: 1672, coverImageHeight: 941,
-    description: "Real-time hospital ticketing display application using SignalR, automatic reconnection, and automated wake locks for reliable operation.",
-    technologies: ["Flutter", "Dart", "SignalR", "Wake locks"],
+    description: "A Flutter app for Android TV boxes that shows live hospital queue calls on screens at clinic doors, waiting halls and the main lobby. Calls arrive over SignalR, the screen never sleeps, and it recovers by itself when the network drops.",
+    contributions: [
+      "Three live layouts (clinic door, waiting hall, lobby) plus a classic grid, with a large “now serving” stage, recent calls, “please go up” directions and expected wait per clinic.",
+      "Real-time calls over SignalR with self-healing reconnection, a visible reconnecting/offline state, and clear error codes (no Wi-Fi, DNS, TCP, TLS, server) for technicians.",
+      "Zero-touch setup for new boxes: server discovery, USB stick config, add-by-IP or typed address, then pairing with an 8-digit code and QR.",
+      "Bilingual Arabic/English RTL UI with Hijri dates, spoken announcements (text-to-speech) and call chimes, server-controlled flash colours, fonts and row limits.",
+      "Built for always-on screens: wake lock, auto-start on boot, remote-friendly navigation and an on-device diagnostics page.",
+    ],
+    scopeNote: "121 designed screen states in total; the highlights are shown here. Data on the screens is demo data.",
+    technologies: ["Flutter", "Dart", "Android TV", "BLoC", "SignalR", "Clean Architecture", "GetIt", "Wake lock", "Text-to-speech", "Arabic / English RTL"],
   },
   {
     id: "aqar", title: "AQAR", category: "Real estate · Mobile & web", featured: true,
